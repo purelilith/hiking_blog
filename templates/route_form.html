@@ -3,7 +3,7 @@
    Скрипты внизу страницы: карта (map.js), обложка (cover_photo.js), редактор описания (post_editor.js). #}
 {% block title %}{{ 'Редактирование маршрута' if editing else 'Новый маршрут' }}{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}?v=1.9.4">
 {% endblock %}
 
 {% block content %}
@@ -118,7 +118,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}?v=1.9.4"></script>
   <script src="{{ url_for('static', filename='js/tropa_map.js') }}?v=2"></script>
   <script src="{{ url_for('static', filename='js/cover_photo.js') }}?v=1"></script>
   <script src="{{ url_for('static', filename='js/map.js') }}?v=4"></script>

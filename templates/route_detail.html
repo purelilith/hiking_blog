@@ -3,7 +3,7 @@
 {% block main_class %}page detail{% endblock %}
 {% block title %}{{ route['title'] }}{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}?v=1.9.4">
 {% endblock %}
 
 {% block content %}
@@ -116,7 +116,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}?v=1.9.4"></script>
     <script src="{{ url_for('static', filename='js/tropa_map.js') }}?v=2"></script>
     <script src="{{ url_for('static', filename='js/route_map.js') }}?v=4"></script>
     <script src="{{ url_for('static', filename='js/back.js') }}?v=1" defer></script>
