@@ -15,6 +15,7 @@ from extensions import limiter, oauth
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 USERNAME_RE = re.compile(r"^[\w.\-]{3,32}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 COMMON_PASSWORDS = {
     "password", "password1", "password123", "1234567890", "0123456789", "qwertyuiop",
     "qwerty123456", "1q2w3e4r5t", "1111111111", "йцукенгшщз", "iloveyou123", "admin12345",
@@ -66,12 +67,15 @@ def register():
         return redirect(url_for("pages.index"))
     if request.method == "POST":
         username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         confirm = request.form.get("password2", "")
         error = None
 
         if not USERNAME_RE.match(username):
             error = "Имя: 3–32 символа, только буквы, цифры, точка, дефис и подчёркивание."
+        elif not email or len(email) > 254 or not EMAIL_RE.match(email):
+            error = "Введите корректный адрес электронной почты."
         elif password != confirm:
             error = "Пароли не совпадают."
         else:
@@ -79,21 +83,26 @@ def register():
 
         if error is None:
             db = get_db()
-            try:
-                cur = db.execute(
-                    "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-                    (username, generate_password_hash(password)),
-                )
-                db.commit()
-            except sqlite3.IntegrityError:
-                error = "Такое имя уже занято."
+            existing = db.execute(
+                "SELECT 1 FROM users WHERE email = ? COLLATE NOCASE", (email,)
+            ).fetchone()
+            if existing:
+                error = "Эта почта уже зарегистрирована."
             else:
-                start_session(cur.lastrowid)
-                return redirect(url_for("pages.index"))
+                try:
+                    cur = db.execute(
+                        "INSERT INTO users (username, password_hash, email) VALUES (?, ?, ?)",
+                        (username, generate_password_hash(password), email),
+                    )
+                    db.commit()
+                except sqlite3.IntegrityError:
+                    error = "Такое имя или почта уже заняты."
+                else:
+                    start_session(cur.lastrowid)
+                    return redirect(url_for("pages.index"))
 
         flash(error)
     return render_template("register.html")
-
 
 @bp.route("/login", methods=("GET", "POST"))
 @limiter.limit("10 per minute;60 per hour", methods=["POST"])

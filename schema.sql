@@ -13,6 +13,7 @@ CREATE TABLE users (
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE UNIQUE INDEX idx_users_username_nocase ON users(username COLLATE NOCASE);
+CREATE UNIQUE INDEX idx_users_email_nocase ON users(email COLLATE NOCASE) WHERE email IS NOT NULL;
 
 CREATE TABLE routes (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,

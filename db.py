@@ -46,11 +46,12 @@ def ensure_schema():
         db.execute("ALTER TABLE users ADD COLUMN google_sub TEXT")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
     try:
-        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase "
-                   "ON users(username COLLATE NOCASE)")
+        db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_nocase "
+            "ON users(email COLLATE NOCASE) WHERE email IS NOT NULL"
+        )
     except sqlite3.IntegrityError:
-        pass  # в старой базе есть имена, различающиеся только регистром
-
+        pass
     # route_points: отдельно линия маршрута (path) и названные места (place)
     pcols = {r["name"] for r in db.execute("PRAGMA table_info(route_points)")}
     if "kind" not in pcols:
