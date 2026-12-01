@@ -581,6 +581,8 @@ input[type="radio"] { width: 1.15rem; height: 1.15rem; padding: 0; margin-right:
 .post-photo { margin: 1.25rem 0; }
 .post-photo img { display: block; width: 100%; max-height: 32rem; object-fit: cover; border-radius: 1.25rem; }
 .post-photo figcaption { margin-top: .4rem; color: var(--text-muted); font-size: .92rem; text-align: center; }
+.map-note { margin: .6rem 0 0; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--bg-elevated); }
+.map-summary { margin: .6rem 0 0; color: var(--text-muted); }
 .places-view { padding-left: 1.25rem; }
 .places-view .coords { color: var(--text-muted); font-size: .88rem; }
 details summary { cursor: pointer; font-weight: 700; margin-top: .75rem; }

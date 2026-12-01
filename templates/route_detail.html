@@ -72,6 +72,12 @@
   <section class="card">
     <h2>Карта маршрута</h2>
     <div id="map" role="region" data-points='{{ points | tojson }}' data-places='{{ places | tojson }}' aria-label="Карта маршрута"></div>
+    <p id="map-note" class="map-note" role="status" hidden></p>
+    {% if points|length > 1 %}
+      <p class="map-summary">Длина маршрута {{ route['length_km'] }} км.
+        Старт: {{ '%.5f'|format(points[0][0]) }}, {{ '%.5f'|format(points[0][1]) }}.
+        Финиш: {{ '%.5f'|format(points[-1][0]) }}, {{ '%.5f'|format(points[-1][1]) }}.</p>
+    {% endif %}
     {% if places %}
       <h3 style="margin-top:1rem;">Места на маршруте</h3>
       <ol class="places-view">
@@ -111,8 +117,8 @@
 
 {% block scripts %}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="{{ url_for('static', filename='js/tropa_map.js') }}?v=1"></script>
-    <script src="{{ url_for('static', filename='js/route_map.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='js/tropa_map.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='js/route_map.js') }}?v=4"></script>
     <script src="{{ url_for('static', filename='js/back.js') }}?v=1" defer></script>
     <script>
     /* Чек-лист снаряжения: запоминает отметки в localStorage отдельно для каждого маршрута

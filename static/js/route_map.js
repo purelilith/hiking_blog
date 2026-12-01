@@ -7,6 +7,8 @@
   try { points = JSON.parse(el.dataset.points || "[]"); } catch (e) {}
   try { places = JSON.parse(el.dataset.places || "[]"); } catch (e) {}
 
+  if (!TropaMap.ready("map", "Карта не загрузилась (нет доступа к сервису карт). " +
+      "Описание маршрута и список мест с координатами приведены ниже.")) return;
   var map = TropaMap.create("map");
   var group = L.featureGroup().addTo(map);
   if (points.length > 1) {

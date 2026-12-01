@@ -12,6 +12,8 @@
   try { points = JSON.parse(pointsInput.value || "[]"); } catch (e) {}
   try { places = JSON.parse(placesInput.value || "[]"); } catch (e) {}
 
+  if (!TropaMap.ready("map", "Карта не загрузилась (нет доступа к сервису карт). " +
+      "Обновите страницу или попробуйте позже: без карты маршрут сохранить нельзя.")) return;
   var map = TropaMap.create("map");
   var line = L.polyline([], { color: "#bf6a02", weight: 4 }).addTo(map);
   var dots = L.layerGroup().addTo(map);
