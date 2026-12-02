@@ -616,3 +616,4 @@ details summary { cursor: pointer; font-weight: 700; margin-top: .75rem; }
 .tag--warn { color: #4a3300; background: #fff3d6; border-color: #b8860b; }
 html[data-theme="dark"] .tag--closed { color: #ffd7d7; background: #5c1616; border-color: #c24a4a; }
 html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border-color: #c9a227; }
+.map-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }

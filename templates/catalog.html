@@ -25,6 +25,7 @@
       {{ select("difficulty", "Сложность", difficulty) }}
       {{ select("kind", "Тип маршрута", kinds) }}
       {{ select("season", "Сезон", SEASONS) }}
+      {{ select("level", "Моя подготовка", levels) }}
       {{ select("terrain", "Тип местности", terrains) }}
       <div class="field"><label for="min_km">Длина от, км</label>
         <input id="min_km" name="min_km" type="number" min="0" step="any" value="{{ args.get('min_km', '') }}"></div>

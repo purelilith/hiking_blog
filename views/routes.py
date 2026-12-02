@@ -22,6 +22,8 @@ DIFFICULTY = {"easy": "Лёгкий", "medium": "Средний", "hard": "Сл�
 SEASONS = {"any": "Любой", "summer": "Лето", "winter": "Зима", "spring_autumn": "Весна/осень"}
 TERRAINS = {"any": "Любая", "forest": "Лес", "mountain": "Горы", "city": "Город", "water": "Вода/берег"}
 KINDS = {"curated": "Проверенные", "community": "От путешественников"}
+LEVELS = {"beginner": "Новичок: только лёгкие", "amateur": "Есть опыт: лёгкие и средние",
+          "expert": "Опытный: любые"}
 PER_PAGE = 10    # маршрутов на странице каталога
 MAX_PLACES = 50  # названных мест на один маршрут
 STALE_DAYS = 70  # через сколько дней данные считаются устаревшими
@@ -535,6 +537,12 @@ def catalog():
     if a.get("kind") in KINDS:
         where.append("r.kind = ?")
         params.append(a["kind"])
+    if a.get("level") == "beginner":
+        where.append("r.difficulty = 'easy'")
+    elif a.get("level") == "amateur":
+        where.append("r.difficulty IN ('easy', 'medium')")
+    elif a.get("level") == "expert":
+        where.append("r.difficulty = 'hard'")
 
     # Сортировка берётся только из списка: пользовательский текст в SQL не попадает
     order_map = {
@@ -564,7 +572,7 @@ def catalog():
 
     # Заполненные фильтры без номера страницы: нужны для ссылок «Назад» и «Вперёд»
     filters = {k: v for k, v in a.items() if k != "page" and v}
-    return render_template("catalog.html", routes=routes, args=a, total=total, page=page,
+    return render_template("catalog.html", routes=routes, levels=LEVELS, args=a, total=total, page=page,
                            pages=pages, filters=filters, difficulty=DIFFICULTY, terrains=TERRAINS, kinds=KINDS)
 
 
