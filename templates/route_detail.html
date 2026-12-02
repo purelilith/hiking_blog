@@ -69,8 +69,14 @@
     </dl>
   </section>
 
-  <section class="card">
+<section class="card">
     <h2>Карта маршрута</h2>
+    {% set links = map_links(points, places) %}
+    {% if links and links.yandex_route %}
+      <p class="map-links">
+        <a class="btn btn-small" href="{{ links.yandex_route }}" target="_blank" rel="noopener noreferrer">Пеший маршрут в Яндекс Картах<span class="visually-hidden"> (откроется в новой вкладке)</span></a>
+      </p>
+    {% endif %}
     <div id="map" role="region" data-points='{{ points | tojson }}' data-places='{{ places | tojson }}' aria-label="Карта маршрута"></div>
     <p id="map-note" class="map-note" role="status" hidden></p>
     {% if points|length > 1 %}

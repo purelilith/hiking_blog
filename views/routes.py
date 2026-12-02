@@ -645,3 +645,15 @@ def upload_photo():
     db.commit()
     return jsonify(id=cur.lastrowid, caption=caption,
                    url=url_for("static", filename=f"img/posts/{name}"))
+
+@bp.app_template_global("map_links")
+def map_links(points, places):
+  """Ссылка на пеший маршрут в Яндекс Картах."""
+  if len(points) < 2:
+    return {}
+  middle = points[1:-1]
+  via = [points[0]] + middle[:: max(1, len(middle) // 5)][:5] + [points[-1]]
+  return {
+      "yandex_route": "https://yandex.ru/maps/?rtt=pd&rtext="
+      + "~".join(f"{a},{b}" for a, b in via)
+  }
