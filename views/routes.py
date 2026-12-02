@@ -24,7 +24,7 @@ TERRAINS = {"any": "Любая", "forest": "Лес", "mountain": "Горы", "ci
 KINDS = {"curated": "Проверенные", "community": "От путешественников"}
 PER_PAGE = 10    # маршрутов на странице каталога
 MAX_PLACES = 50  # названных мест на один маршрут
-STALE_DAYS = 30  # через сколько дней данные считаются устаревшими
+STALE_DAYS = 70  # через сколько дней данные считаются устаревшими
 PHOTO_TOKEN = re.compile(r"\[фото:(\d{1,9})\]")  # метка фото в тексте: [фото:12]
 
 # Допустимые расширения загружаемых фото -> расширение, под которым файл сохраняется
@@ -169,7 +169,7 @@ def read_route_form(f):
         "restrictions": opt("restrictions"), "source_url": source_url,
         "source_checked": source_checked, "open_from": open_from, "open_to": open_to,
         "is_public": 1 if f.get("is_public") else 0, "surface": opt("surface"),
-        "max_slope": opt("max_slope"), "has_steps": 1 if f.get("has_steps") else 0,
+        "max_slope": opt("max_slope"), "has_steps": int(f["has_steps"]) if f.get("has_steps") in ("0", "1", "2") else 2,
         "rest_points": opt("rest_points"),
     }
     return data, points, places, error

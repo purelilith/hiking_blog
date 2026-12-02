@@ -64,7 +64,7 @@
     <dl>
       <dt>Покрытие</dt><dd>{{ route['surface'] or 'не указано' }}</dd>
       <dt>Самый крутой подъём</dt><dd>{{ route['max_slope'] or 'не указан' }}</dd>
-      <dt>Ступеньки</dt><dd>{{ 'есть' if route['has_steps'] else 'нет' }}</dd>
+      <dt>Ступеньки</dt><dd>{{ {0: 'нет', 1: 'есть', 2: 'нет данных'}.get(route['has_steps'], 'нет данных') }}</dd>
       <dt>Места отдыха</dt><dd>{{ route['rest_points'] or 'не указаны' }}</dd>
     </dl>
   </section>

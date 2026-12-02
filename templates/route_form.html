@@ -81,6 +81,32 @@
     </fieldset>
 
     <fieldset>
+      <legend>Паспорт доступности</legend>
+
+      <label for="surface">Покрытие тропы</label>
+        <input id="surface" name="surface" type="text"
+              value="{{ form.get('surface', '') }}"
+              placeholder="Грунт, гравий, деревянный настил, камень и т.д.">
+
+        <label for="max_slope">Максимальный уклон</label>
+        <input id="max_slope" name="max_slope" type="text"
+        value="{{ form.get('max_slope', '') }}"
+        placeholder="Например: до 15% или крутой подъём">
+
+      <label for="has_steps">Ступеньки на маршруте</label>
+      <select id="has_steps" name="has_steps">
+        <option value="2" {% if form.get('has_steps', 2)|string == '2' %}selected{% endif %}>Нет данных</option>
+        <option value="0" {% if form.get('has_steps')|string == '0' %}selected{% endif %}>Нет ступенек</option>
+        <option value="1" {% if form.get('has_steps')|string == '1' %}selected{% endif %}>Есть ступеньки</option>
+      </select>
+
+      <label for="rest_points">Места отдыха и лавочки</label>
+      <input id="rest_points" name="rest_points" type="text"
+            value="{{ form.get('rest_points', '') }}"
+            placeholder="Например: Каждые 1–2 км, беседки на смотровых">
+    </fieldset>
+
+    <fieldset>
       <legend>Маршрут на карте</legend>
       <p>Сначала проведите линию маршрута (точек можно ставить сколько нужно, хоть на каждом повороте), потом отметьте названными местами важные локации: привалы, виды, ручьи.</p>
       <div class="mode-switch" role="radiogroup" aria-label="Что ставить по щелчку на карте">
