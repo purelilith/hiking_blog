@@ -132,6 +132,23 @@ def read_route_form(f):
     places = parse_places(f.get("places"))
     long_fields = [opt("restrictions"), opt("surface"), opt("max_slope"),
                    opt("rest_points"), source_url]
+    
+    raw_length = (f.get("length_km") or "").strip().replace(",", ".")
+    calculated_km = path_length_km(points) if points else 0.0
+    length_km = None
+    length_error = False
+    if raw_length:
+      try:
+        length_km = round(float(raw_length), 2)
+        if not (0 < length_km <= 5000) or math.isnan(length_km) or math.isinf(
+            length_km
+        ):
+            length_error = True
+      except ValueError:
+            length_error = True
+    else:
+        length_km = calculated_km
+
     try:
         days = int(f.get("days", "1"))
     except ValueError:
@@ -156,6 +173,8 @@ def read_route_form(f):
         error = "Даты введены неверно."
     elif open_from and open_to and open_from > open_to:
         error = "Дата открытия позже даты закрытия."
+    elif length_error:
+        error = "Укажите корректную длину маршрута в километрах (от 0.01 до 5000)."
     elif points is None or len(points) < 2:
         error = "Добавьте на карте минимум две точки маршрута."
     elif places is None:
@@ -163,7 +182,7 @@ def read_route_form(f):
 
     data = {
         "title": title, "region": region,
-        "length_km": path_length_km(points) if points else 0,  # длину считаем сами по линии
+        "length_km": length_km, 
         "difficulty": f.get("difficulty"), "days": days, "season": f.get("season"),
         "terrain": f.get("terrain"), "description": description,
         "restrictions": opt("restrictions"), "source_url": source_url,

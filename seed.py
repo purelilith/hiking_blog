@@ -38,23 +38,29 @@ DEFAULT_OWNER = "catalog"
 # Здесь только то, что известно из источников; чего нет, лучше оставить пустым, чем придумать.
 PASSPORT = {
     'Большая Валдайская тропа (центральный участок)': {
+        "length_km": 52,
+        "has_steps": 2,
         "rest_points": "Оборудованные стоянки через каждые 12–14 км",
     },
     'Большая Байкальская тропа: Листвянка — Большие Коты': {
+        "length_km": 24,
         "surface": "Грунтовая тропа; бывает скользкой, особенно после заморозков",
-        "max_slope": "Долгий подъём (около 3,5 км) в начале маршрута",
+        "max_slope": "Долгий подъём (около 3,5 км) в начале маршрута", "has_steps": 2,
+
     },
     'Экотропа «Сестрорецкое болото»': {
+        "length_km": 3.5,
         "surface": "Деревянные настилы на сваях и участки лесной тропы по сухим дюнам",
         "has_steps": 1,
         "rest_points": "Смотровые площадки",
     },
     'Большой Иремель (природный парк «Иремель»)': {
+        "length_km": 25,
         "surface": "Лесная тропа, выше горная тундра; на подъёме курумник (каменная россыпь), "
                    "камни помечены краской",
         "max_slope": "Самый трудный участок: подъём по курумнику к вершине; "
                      "цифры уклона в источниках не указаны",
-        "has_steps": 1,  # ступеней нет, но камни и россыпь делают путь непригодным для «без ступенек»
+        "has_steps": 2,  # ступеней нет, но камни и россыпь делают путь непригодным для «без ступенек»
         "rest_points": "Кордон (КПП) природного парка перед пешим подъёмом; "
                        "обустроенные места отдыха на тропе в источниках не названы",
     },
@@ -122,29 +128,42 @@ DEFAULTS = {
 
 
 def load_routes():
-    """Читает и проверяет seed_data.json; при ошибке завершает скрипт понятным сообщением."""
-    if not os.path.exists(JSON_PATH):
-        sys.exit("Не найден seed_data.json. Получите файл из репозитория "
-                 "или создайте его командой: python export_routes.py ИМЯ")
-    with open(JSON_PATH, encoding="utf-8-sig") as f:
-        routes = json.load(f)
-    if not isinstance(routes, list) or not routes:
-        sys.exit("seed_data.json пуст или имеет неверный формат (ожидается список маршрутов).")
-    for i, r in enumerate(routes, 1):
-        # Подставляем паспорт доступности в пустые поля
-        for field, value in PASSPORT.get(r.get("title"), {}).items():
-            if r.get(field) in (None, "", 0):
-                r[field] = value
-        missing = [k for k in REQUIRED if r.get(k) in (None, "")]
-        if missing:
-            sys.exit(f"Маршрут №{i}: не заполнены поля {', '.join(missing)}.")
-        if r["difficulty"] not in DIFFICULTIES:
-            sys.exit(f"Маршрут «{r['title']}»: сложность должна быть одной из {DIFFICULTIES}.")
-        if not any(r.get(k) for k in ("surface", "max_slope", "rest_points")):
-            print(f"  ! у маршрута «{r['title']}» не заполнен паспорт доступности")
-        if len(r.get("points", [])) < 2:
-            print(f"  ! у маршрута «{r['title']}» меньше двух точек линии: на карте не будет пути")
-    return routes
+  """Читает и проверяет seed_data.json; при ошибке завершает скрипт понятным сообщением."""
+  if not os.path.exists(JSON_PATH):
+    sys.exit(
+        "Не найден seed_data.json. Получите файл из репозитория "
+        "или создайте его командой: python export_routes.py ИМЯ"
+    )
+  with open(JSON_PATH, encoding="utf-8-sig") as f:
+    routes = json.load(f)
+  if not isinstance(routes, list) or not routes:
+    sys.exit(
+        "seed_data.json пуст или имеет неверный формат (ожидается список"
+        " маршрутов)."
+    )
+  for i, r in enumerate(routes, 1):
+    # Подставляем паспорт доступности: length_km из PASSPORT имеет приоритет над значением из файла
+    for field, value in PASSPORT.get(r.get("title"), {}).items():
+      if field == "length_km" and value is not None:
+        r[field] = value
+      elif r.get(field) in (None, "", 0):
+        r[field] = value
+    missing = [k for k in REQUIRED if r.get(k) in (None, "")]
+    if missing:
+      sys.exit(f"Маршрут №{i}: не заполнены поля {', '.join(missing)}.")
+    if r["difficulty"] not in DIFFICULTIES:
+      sys.exit(
+          f"Маршрут «{r['title']}»: сложность должна быть одной из"
+          f" {DIFFICULTIES}."
+      )
+    if not any(r.get(k) for k in ("surface", "max_slope", "rest_points")):
+      print(f"  ! у маршрута «{r['title']}» не заполнен паспорт доступности")
+    if len(r.get("points", [])) < 2:
+      print(
+          f"  ! у маршрута «{r['title']}» меньше двух точек линии: на карте не"
+          " будет пути"
+      )
+  return routes
 
 
 def find_cover(key):
