@@ -37,6 +37,7 @@
     <div class="profile-header-actions">
       <a class="btn btn-primary" href="{{ url_for('routes.create') }}">+ Новый маршрут</a>
       <a class="btn" href="{{ url_for('routes.mine') }}">Мои маршруты ({{ stats['total_routes'] }})</a>
+      <a class="btn" href="{{ url_for('auth.user_profile', username=g.user['username']) }}">Мой публичный профиль</a>
       <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn">Выйти</button>

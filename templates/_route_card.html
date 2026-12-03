@@ -15,6 +15,19 @@
       <li><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Протяжённость: {{ r['length_km'] }} км</span></li>
       <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Длительность: {{ r['days']|ru_days }}</span></li>
       <li><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span>Сезон: {{ SEASONS[r['season']] }}</span></li>
+      {% if r['author_username'] %}
+        <li class="meta-author">
+          <a class="author-chip" href="{{ url_for('auth.user_profile', username=r['author_username']) }}">
+            {% set av = user_avatar(r['author_avatar']) %}
+            {% if av %}
+              <img class="author-chip__avatar" src="{{ av }}" alt="">
+            {% else %}
+              <span class="author-chip__avatar author-chip__avatar--placeholder" aria-hidden="true">{{ r['author_username'][0]|upper }}</span>
+            {% endif %}
+            <span>{{ r['author_username'] }}</span>
+          </a>
+        </li>
+      {% endif %}
       {% if not r['is_public'] %}<li class="badge">Приватный: виден только вам</li>{% endif %}
     </ul>
   </div>

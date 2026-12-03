@@ -547,7 +547,7 @@ def catalog():
     # Сортировка берётся только из списка: пользовательский текст в SQL не попадает
     order_map = {
         "new": "r.created_at DESC, r.id DESC",
-        "popular": "r.views DESC, r.id DESC",
+        "popular": "(r.kind = 'curated') DESC, r.views DESC, r.id DESC",
         "short": "r.length_km ASC, r.id DESC",
         "long": "r.length_km DESC, r.id DESC",
     }
@@ -565,7 +565,8 @@ def catalog():
     page = min(page, pages)  # номер страницы не может выйти за последнюю
 
     routes = db.execute(
-        "SELECT r.* FROM routes r WHERE " + where_sql +
+        "SELECT r.*, u.username AS author_username, u.avatar AS author_avatar "
+        "FROM routes r JOIN users u ON u.id = r.author_id WHERE " + where_sql +
         f" ORDER BY {order_sql} LIMIT ? OFFSET ?",
         params + [PER_PAGE, (page - 1) * PER_PAGE],
     ).fetchall()
@@ -580,7 +581,8 @@ def catalog():
 def detail(route_id):
     db = get_db()
     route = db.execute(
-        "SELECT r.*, u.username FROM routes r JOIN users u ON u.id = r.author_id WHERE r.id = ?",
+        "SELECT r.*, u.username, u.avatar AS author_avatar, u.bio AS author_bio "
+        "FROM routes r JOIN users u ON u.id = r.author_id WHERE r.id = ?",
         (route_id,),
     ).fetchone()
     # Чужой приватный маршрут открывается как «не найден»
@@ -610,7 +612,9 @@ def detail(route_id):
 @login_required
 def mine():
     routes = get_db().execute(
-        "SELECT * FROM routes WHERE author_id = ? ORDER BY created_at DESC, id DESC",
+        "SELECT r.*, u.username AS author_username, u.avatar AS author_avatar "
+        "FROM routes r JOIN users u ON u.id = r.author_id "
+        "WHERE r.author_id = ? ORDER BY r.created_at DESC, r.id DESC",
         (g.user["id"],),
     ).fetchall()
     return render_template("my_routes.html", routes=routes)

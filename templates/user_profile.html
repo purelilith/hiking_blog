@@ -1,36 +1,81 @@
 {% extends "base.html" %}
-{% set label = author['display_name'] or author['username'] %}
-{% set av_url = user_avatar(author['avatar']) %}
+{# Публичный профиль автора: аватар, описание «О себе», статистика и его маршруты #}
 {% block main_class %}wide{% endblock %}
-{% block title %}{{ label }} (@{{ author['username'] }}){% endblock %}
+{% block title %}{{ profile_user['username'] }} — профиль автора{% endblock %}
 {% block content %}
-  <div class="card" style="max-width:none;">
-    <div class="profile-head">
-      {% if av_url %}
-        <img class="avatar-lg" src="{{ av_url }}" alt="Аватар {{ label }}">
+  <a class="back-link" id="back-link" href="{{ url_for('routes.catalog') }}">← Назад</a>
+
+  <div class="profile-header card">
+    <div class="profile-identity">
+      {% set av = user_avatar(profile_user['avatar']) %}
+      {% if av %}
+        <img class="profile-avatar" src="{{ av }}" alt="Аватар {{ profile_user['username'] }}">
       {% else %}
-        <div class="avatar-lg avatar-fallback" aria-hidden="true">{{ label[:1]|upper }}</div>
+        <div class="profile-avatar profile-avatar--placeholder" aria-hidden="true">
+          {{ profile_user['username'][0]|upper }}
+        </div>
       {% endif %}
-      <div>
-        <h1 style="margin:0;">{{ label }}</h1>
-        <p class="hint" style="margin:.2rem 0 .6rem;">@{{ author['username'] }} · на сайте с {{ author['created_at'][:10] }}</p>
-        {% if author['bio'] %}
-          <p style="margin:0 0 .75rem; max-width:48rem;">{{ author['bio'] }}</p>
-        {% endif %}
-        {% if is_self %}
-          <a class="btn btn-small" href="{{ url_for('auth.profile') }}">Редактировать профиль</a>
+
+      <div class="profile-info">
+      <div class="profile-title-row">
+        <h1>{{ profile_user['username'] }}</h1>
+      </div>
+      <span class="profile-role">Автор маршрутов</span>
+
+        <p class="profile-meta">
+          <span><strong>На сайте с:</strong> {{ (profile_user['created_at'] or '')[:10] }}</span>
+        </p>
+
+        {% if profile_user['bio'] %}
+          <p class="profile-bio">{{ profile_user['bio'] }}</p>
+        {% else %}
+          <p class="profile-bio muted">Пользователь пока не заполнил раздел «О себе».</p>
         {% endif %}
       </div>
     </div>
+
+    {% if is_owner %}
+      <div class="profile-header-actions">
+        <a class="btn btn-primary" href="{{ url_for('auth.profile') }}">Настроить профиль</a>
+      </div>
+    {% endif %}
   </div>
 
-  <div class="section-head" style="margin-top:2rem;">
-    <h2>Маршруты автора ({{ routes|length }})</h2>
+  {% if stats['total_views'] %}
+  <div class="stat-card card">
+    <span class="stat-num">{{ stats['total_views'] }}</span>
+    <span class="stat-label">Просмотров маршрутов</span>
   </div>
+  {% endif %}
 
-  <ul class="route-list">
-    {% for r in routes %}{% include "_route_card.html" %}
-    {% else %}<li class="empty card">У автора пока нет публичных маршрутов.</li>
-    {% endfor %}
-  </ul>
+  <section class="stats-grid" aria-label="Статистика автора">
+    <div class="stat-card card">
+      <span class="stat-num">{{ stats['total_routes'] }}</span>
+      <span class="stat-label">{{ 'Маршрутов (с приватными)' if is_owner else 'Опубликовано маршрутов' }}</span>
+    </div>
+    <div class="stat-card card">
+      <span class="stat-num">{{ '%.1f'|format(stats['total_km']) }} км</span>
+      <span class="stat-label">Пройдено в маршрутах</span>
+    </div>
+    <div class="stat-card card">
+      <span class="stat-num">{{ stats['total_views'] }}</span>
+      <span class="stat-label">Просмотров маршрутов</span>
+    </div>
+  </section>
+
+  <section style="margin-top:2rem;">
+    <div class="section-head">
+      <h2>Маршруты автора {{ profile_user['username'] }}</h2>
+    </div>
+
+    {% if routes %}
+      <ul class="route-list">
+        {% for r in routes %}{% include "_route_card.html" %}{% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty card">
+        <p>У этого автора пока нет опубликованных маршрутов.</p>
+      </div>
+    {% endif %}
+  </section>
 {% endblock %}

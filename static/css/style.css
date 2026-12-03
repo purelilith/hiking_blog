@@ -814,6 +814,8 @@ html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border
   }
 }
 
+
+/* Выравнивание кнопок «Найти» и «Сбросить» в каталоге */
 .filters-actions {
   display: flex;
   flex-wrap: wrap;
@@ -821,7 +823,6 @@ html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border
   gap: .75rem 1.25rem;
   margin-top: 1.25rem;
 }
-
 .filters-actions .check {
   display: inline-flex;
   align-items: center;
@@ -829,7 +830,6 @@ html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border
   margin: 0;
   line-height: 1.2;
 }
-
 .filters-actions button[type="submit"],
 .filters-actions .btn {
   display: inline-flex;
@@ -846,3 +846,111 @@ html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border
   box-sizing: border-box;
   vertical-align: middle;
 }
+
+/* Плашка автора в карточках маршрутов */
+.author-chip {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .15rem .55rem .15rem .2rem;
+  border-radius: 999px;
+  background: var(--bg-elevated, rgba(0, 0, 0, .04));
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+  font-weight: 600;
+  font-size: .86rem;
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.author-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.author-chip__avatar {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.author-chip__avatar--placeholder {
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+/* Блок автора на странице маршрута */
+.author-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  margin: .9rem 0 1.15rem;
+}
+.author-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .4rem .95rem .4rem .45rem;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.author-link:hover {
+  border-color: var(--accent);
+}
+.author-link__avatar {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.author-link__avatar--placeholder {
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.author-link__info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.author-link__label {
+  font-size: .75rem;
+  color: var(--text-muted);
+}
+.author-link__name {
+  font-size: .95rem;
+  color: var(--text);
+}
+.author-link:hover .author-link__name {
+  color: var(--accent);
+}
+.byline-extra {
+  font-size: .92rem;
+  color: var(--text-muted);
+}
+.profile-role { display: block; margin-top: .2rem; font-size: .92rem; font-weight: 600; color: var(--text-muted); }
+
+.meta li.meta-author { padding: 0; background: none; border: 0; }
+.author-chip { gap: .5rem; padding: .22rem .9rem .22rem .25rem; background: var(--pill-bg); font-weight: 700; font-size: .88rem; }
+.author-chip__avatar { width: 1.7rem; height: 1.7rem; }
+.author-chip__avatar--placeholder { font-size: .85rem; }
+
+.author-block { margin: 1.5rem 0; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+.author-block__label { display: block; margin-bottom: .5rem; font-size: .85rem; font-weight: 600; color: var(--text-muted); }
+.author-block .author-bar { margin: 0; }
+.author-link__avatar { width: 2.6rem; height: 2.6rem; }

@@ -6,7 +6,7 @@ import secrets
 import sqlite3
 
 from authlib.integrations.base_client.errors import OAuthError
-from flask import (Blueprint, current_app, flash, g, redirect, render_template,
+from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template,
                    request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -405,3 +405,46 @@ def profile_password():
     db.commit()
     flash("Пароль успешно сохранён." if not has_pw else "Пароль обновлён.")
     return redirect(url_for("auth.profile"))
+
+
+# ---------- Публичный профиль автора ----------
+
+@bp.route("/u/<username>")
+def user_profile(username):
+    """Публичная страница профиля пользователя: аватар, о себе, статистика и публичные маршруты."""
+    db = get_db()
+    user = db.execute(
+        "SELECT id, username, bio, avatar, created_at FROM users WHERE username = ? COLLATE NOCASE",
+        (username,),
+    ).fetchone()
+    if user is None:
+        abort(404)
+
+    is_owner = bool(g.user and g.user["id"] == user["id"])
+    vis_filter = "1=1" if is_owner else "r.is_public = 1"
+
+    stats = db.execute(
+        f"""SELECT
+              COUNT(*) AS total_routes,
+              COALESCE(SUM(r.length_km), 0) AS total_km,
+              COALESCE(SUM(r.views), 0) AS total_views
+            FROM routes r WHERE r.author_id = ? AND {vis_filter}""",
+        (user["id"],),
+    ).fetchone()
+
+    routes = db.execute(
+        f"""SELECT r.*, u.username AS author_username, u.avatar AS author_avatar
+            FROM routes r
+            JOIN users u ON u.id = r.author_id
+            WHERE r.author_id = ? AND {vis_filter}
+            ORDER BY r.created_at DESC, r.id DESC""",
+        (user["id"],),
+    ).fetchall()
+
+    return render_template(
+        "user_profile.html",
+        profile_user=user,
+        stats=stats,
+        routes=routes,
+        is_owner=is_owner,
+    )

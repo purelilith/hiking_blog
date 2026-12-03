@@ -8,14 +8,13 @@ PAGE = 5  # сколько маршрутов показывать за раз
 
 
 def popular(offset):
-    """Следующие PAGE публичных маршрутов по просмотрам и признак, что есть ещё.
-
-    Проверенные маршруты (curated) идут первыми. Берём на один маршрут больше,
-    чтобы узнать, есть ли следующая порция, не делая второго запроса.
-    """
+    """Следующие PAGE публичных маршрутов по просмотрам и признак, что есть ещё."""
     rows = get_db().execute(
-        "SELECT * FROM routes WHERE is_public = 1 "
-        "ORDER BY (kind = 'curated') DESC, views DESC, id DESC LIMIT ? OFFSET ?",
+        "SELECT r.*, u.username AS author_username, u.avatar AS author_avatar "
+        "FROM routes r JOIN users u ON u.id = r.author_id "
+        "WHERE r.is_public = 1 "
+        "ORDER BY (r.kind = 'curated') DESC, r.views DESC, "
+        "CASE WHEN r.kind = 'curated' THEN -r.id ELSE r.id END DESC LIMIT ? OFFSET ?",
         (PAGE + 1, offset),
     ).fetchall()
     return rows[:PAGE], len(rows) > PAGE

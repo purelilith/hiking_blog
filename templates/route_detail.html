@@ -23,7 +23,24 @@
     <li>Сезон: {{ SEASONS[route['season']] }}</li>
     <li>Местность: {{ TERRAINS[route['terrain']] }}</li>
   </ul>
-  <p class="byline">Автор: {{ route['username'] }}{% if route['kind'] != 'curated' %} · Просмотров: {{ route['views'] }}{% endif %}{% if not route['is_public'] %} · приватный маршрут, виден только вам{% endif %}</p>
+  <section class="author-block" aria-label="Автор маршрута">
+  <span class="author-block__label">Автор маршрута</span>
+  <div class="author-bar">
+    <a class="author-link" href="{{ url_for('auth.user_profile', username=route['username']) }}">
+      {% set av = user_avatar(route['author_avatar']) %}
+      {% if av %}
+        <img class="author-link__avatar" src="{{ av }}" alt="Аватар {{ route['username'] }}">
+      {% else %}
+        <span class="author-link__avatar author-link__avatar--placeholder" aria-hidden="true">{{ route['username'][0]|upper }}</span>
+      {% endif %}
+      <strong class="author-link__name">{{ route['username'] }}</strong>
+    </a>
+    <span class="byline-extra">
+      {% if route['kind'] != 'curated' %}Просмотров: {{ route['views'] }}{% endif %}
+      {% if not route['is_public'] %}{% if route['kind'] != 'curated' %} · {% endif %}приватный маршрут, виден только вам{% endif %}
+    </span>
+  </div>
+</section>
 
   {# Кнопки управления видны только автору маршрута #}
   {% if g.user and g.user['id'] == route['author_id'] %}

@@ -234,7 +234,7 @@ with app.app_context():
         for idx, r in enumerate(ROUTES):
             # Просмотры по убыванию, чтобы на главной порядок совпадал с порядком в файле
             data = {**DEFAULTS, **r, "author_id": author_id, "is_public": 1,
-                    "views": (len(ROUTES) - idx) * 42}
+                    "views": 0}
             route_id = db.execute(
                 """INSERT INTO routes
                    (author_id, title, region, length_km, difficulty, days, season, terrain,
@@ -262,6 +262,7 @@ with app.app_context():
             covers.append((route_id, r.get("photo")))
             print(f"  + {r['title']}: линия {len(r.get('points', []))} т., "
                   f"мест {len(r.get('places', []))}")
+        db.execute("UPDATE routes SET views = 0 WHERE kind = 'curated'")
         db.commit()
     except Exception:
         db.rollback()  # при ошибке в базе не остаётся половины данных
