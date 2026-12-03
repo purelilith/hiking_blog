@@ -749,7 +749,33 @@ html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border
   margin: .5rem 0 0; max-width: 44rem;
 }
 .profile-header-actions {
-  display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+
+.profile-header-actions form {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.profile-header-actions .btn,
+.profile-header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.35rem;
+  padding: 0 1.15rem;
+  line-height: 1;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 700;
+  border-radius: 999px;
+  margin: 0;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 .stats-grid {
   display: grid;
