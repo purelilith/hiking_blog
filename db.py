@@ -37,8 +37,6 @@ def ensure_schema():
 
     if "email" not in cols:
         db.execute("ALTER TABLE users ADD COLUMN email TEXT")
-    if "email_verified" not in cols:
-        db.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0")
     if "google_sub" not in cols:
         db.execute("ALTER TABLE users ADD COLUMN google_sub TEXT")
     if "bio" not in cols:
@@ -47,35 +45,13 @@ def ensure_schema():
         db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
 
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
-    try:
-        db.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_nocase "
-            "ON users(email COLLATE NOCASE) WHERE email IS NOT NULL"
-        )
-    except sqlite3.IntegrityError:
-        pass
 
-    db.execute("""CREATE TABLE IF NOT EXISTS email_tokens (
-        id         INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
-        email      TEXT NOT NULL,
-        purpose    TEXT NOT NULL CHECK (purpose IN ('verify', 'login', 'reset', 'change_email')),
-        code_hash  TEXT NOT NULL,
-        attempts   INTEGER NOT NULL DEFAULT 0,
-        expires_at TEXT NOT NULL,
-        used       INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )""")
-    db.execute("CREATE INDEX IF NOT EXISTS idx_email_tokens_lookup ON email_tokens(email, purpose, used)")
-
-    # route_points: отдельно линия маршрута (path) и названные места (place)
     pcols = {r["name"] for r in db.execute("PRAGMA table_info(route_points)")}
     if "kind" not in pcols:
         db.execute("ALTER TABLE route_points ADD COLUMN kind TEXT NOT NULL DEFAULT 'path'")
     if "name" not in pcols:
         db.execute("ALTER TABLE route_points ADD COLUMN name TEXT")
 
-    # route_photos: фото внутри описания маршрута
     db.execute("""CREATE TABLE IF NOT EXISTS route_photos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         route_id INTEGER REFERENCES routes(id) ON DELETE CASCADE,
@@ -85,7 +61,6 @@ def ensure_schema():
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
     db.execute("CREATE INDEX IF NOT EXISTS idx_photos_route ON route_photos(route_id)")
 
-    # routes: тип маршрута (проверенный / от путешественника) и пометка «закрыт»
     rcols = {r["name"] for r in db.execute("PRAGMA table_info(routes)")}
     if "kind" not in rcols:
         db.execute("ALTER TABLE routes ADD COLUMN kind TEXT NOT NULL DEFAULT 'community'")

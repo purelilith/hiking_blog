@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# Личный кабинет: информация об аккаунте, статистика, почта, пароль, последние маршруты #}
+{# Личный кабинет: информация об аккаунте, статистика, смена пароля, последние маршруты #}
 {% block main_class %}wide{% endblock %}
 {% block title %}Личный кабинет · {{ g.user['username'] }}{% endblock %}
 {% block content %}
@@ -17,23 +17,13 @@
       <div class="profile-info">
         <div class="profile-title-row">
           <h1>{{ g.user['username'] }}</h1>
-          {% if g.user['email_verified'] %}
-            <span class="tag tag--verified">Почта подтверждена</span>
-          {% elif g.user['email'] %}
-            <span class="tag tag--warn">Почта не подтверждена</span>
-          {% endif %}
           {% if g.user['google_sub'] %}
             <span class="tag tag--community">Google привязан</span>
           {% endif %}
         </div>
 
         <p class="profile-meta">
-          {% if g.user['email'] %}
-            <span><strong>Почта:</strong> {{ g.user['email'] }}</span>
-          {% else %}
-            <span><strong>Почта:</strong> не привязана</span>
-          {% endif %}
-          · <span><strong>На сайте с:</strong> {{ (g.user['created_at'] or '')[:10] }}</span>
+          <span><strong>На сайте с:</strong> {{ (g.user['created_at'] or '')[:10] }}</span>
         </p>
 
         {% if g.user['bio'] %}
@@ -47,7 +37,7 @@
     <div class="profile-header-actions">
       <a class="btn btn-primary" href="{{ url_for('routes.create') }}">+ Новый маршрут</a>
       <a class="btn" href="{{ url_for('routes.mine') }}">Мои маршруты ({{ stats['total_routes'] }})</a>
-      <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+      <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn">Выйти</button>
       </form>
@@ -107,79 +97,31 @@
       </form>
     </section>
 
-    {# Колонка 2: Почта (Gmail), Google и пароль #}
-    <div class="profile-side">
-      <section class="card">
-        <h2>Электронная почта (Gmail)</h2>
-        <p class="hint" style="margin-top:0;">
-          {% if g.user['email'] and g.user['email_verified'] %}
-            Текущая подтверждённая почта: <strong>{{ g.user['email'] }}</strong>. Вы можете использовать её для входа по коду и сброса пароля.
-          {% elif g.user['email'] %}
-            Почта <strong>{{ g.user['email'] }}</strong> ещё не подтверждена. Отправьте код и введите его ниже.
-          {% else %}
-            Укажите ваш Gmail, чтобы входить по одноразовому коду и восстанавливать доступ.
-          {% endif %}
-        </p>
+    {# Колонка 2: Безопасность и пароль #}
+    <section class="card">
+      <h2>{{ 'Смена пароля' if has_password else 'Установить пароль' }}</h2>
+      {% if not has_password %}
+        <p class="hint" style="margin-top:0;">Вы входили через Google. Задайте пароль, если хотите также входить по имени и паролю.</p>
+      {% endif %}
 
-        <form method="post" action="{{ url_for('auth.profile_email') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="step" value="send">
+      <form method="post" action="{{ url_for('auth.profile_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-          <label for="new_email">{{ 'Новый адрес почты' if g.user['email'] else 'Адрес почты' }}</label>
-          <input id="new_email" name="new_email" type="email" required maxlength="254"
-                 placeholder="you@gmail.com" value="{{ pending_email or g.user['email'] or '' }}">
-
-          <button type="submit" class="btn btn-small" style="margin-top:.75rem;">
-            {{ 'Отправить код подтверждения' if not g.user['email_verified'] or pending_email else 'Изменить почту и выслать код' }}
-          </button>
-        </form>
-
-        {% if pending_email or (g.user['email'] and not g.user['email_verified']) %}
-          <form method="post" action="{{ url_for('auth.profile_email') }}" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-subtle);">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="step" value="confirm">
-
-            <label for="email_code">Код из письма для <strong>{{ pending_email or g.user['email'] }}</strong></label>
-            <input id="email_code" name="code" type="text" inputmode="numeric" pattern="\d{6}"
-                   maxlength="6" required placeholder="000000" class="code-input">
-
-            <button type="submit">Подтвердить почту</button>
-          </form>
+        {% if has_password %}
+          <label for="current_password">Текущий пароль</label>
+          <input id="current_password" name="current_password" type="password" required maxlength="128" autocomplete="current-password">
         {% endif %}
 
-        {% if google_enabled and not g.user['google_sub'] %}
-          <div style="margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--border-subtle);">
-            <a class="btn btn-small" href="{{ url_for('auth.google_login', next=url_for('auth.profile')) }}">
-              Привязать аккаунт Google
-            </a>
-          </div>
-        {% endif %}
-      </section>
+        <label for="new_password">Новый пароль</label>
+        <input id="new_password" name="new_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        <p class="hint">Минимум 8 символов.</p>
 
-      <section class="card" style="margin-top:1.25rem;">
-        <h2>{{ 'Смена пароля' if has_password else 'Установить пароль' }}</h2>
-        {% if not has_password %}
-          <p class="hint" style="margin-top:0;">Вы входили через Google или по коду. Задайте пароль, если хотите также входить по паролю.</p>
-        {% endif %}
+        <label for="new_password2">Повторите новый пароль</label>
+        <input id="new_password2" name="new_password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
 
-        <form method="post" action="{{ url_for('auth.profile_password') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-          {% if has_password %}
-            <label for="current_password">Текущий пароль</label>
-            <input id="current_password" name="current_password" type="password" required maxlength="128" autocomplete="current-password">
-          {% endif %}
-
-          <label for="new_password">Новый пароль</label>
-          <input id="new_password" name="new_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-
-          <label for="new_password2">Повторите новый пароль</label>
-          <input id="new_password2" name="new_password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-
-          <button type="submit">{{ 'Обновить пароль' if has_password else 'Сохранить пароль' }}</button>
-        </form>
-      </section>
-    </div>
+        <button type="submit">{{ 'Обновить пароль' if has_password else 'Сохранить пароль' }}</button>
+      </form>
+    </section>
   </div>
 
   {# Последние маршруты пользователя #}

@@ -33,6 +33,14 @@
         <input id="max_km" name="max_km" type="number" min="0" step="any" value="{{ args.get('max_km', '') }}"></div>
       <div class="field"><label for="days">Дней в пути</label>
         <input id="days" name="days" type="number" min="1" max="30" value="{{ args.get('days', '') }}"></div>
+      <div class="field"><label for="sort">Сортировка</label>
+        <select id="sort" name="sort">
+          <option value="new" {% if args.get('sort', 'new') == 'new' %}selected{% endif %}>Сначала новые</option>
+          <option value="popular" {% if args.get('sort') == 'popular' %}selected{% endif %}>По популярности</option>
+          <option value="short" {% if args.get('sort') == 'short' %}selected{% endif %}>Сначала короче</option>
+          <option value="long" {% if args.get('sort') == 'long' %}selected{% endif %}>Сначала длиннее</option>
+        </select>
+      </div>
     </div>
     <div class="filters-actions">
       <label class="check"><input name="no_steps" type="checkbox" {% if args.get('no_steps') %}checked{% endif %}> Без ступенек</label>

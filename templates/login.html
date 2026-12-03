@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# Форма входа: по почте/имени и паролю, по одноразовому коду на Gmail или через Google #}
+{# Форма входа по имени пользователя и паролю #}
 {% block title %}Вход{% endblock %}
 {% block content %}
   <div class="auth-box">
@@ -15,52 +15,25 @@
         </svg>
         <span>Войти через Google</span>
       </a>
-      <div class="auth-divider"><span>или</span></div>
+      <div class="auth-divider"><span>или по имени и паролю</span></div>
     {% endif %}
 
-    <div class="auth-tabs" role="tablist" aria-label="Способ входа">
-      <a class="auth-tab {% if mode != 'code' %}is-active{% endif %}"
-         href="{{ url_for('auth.login', mode='password', next=next) }}">По паролю</a>
-      <a class="auth-tab {% if mode == 'code' %}is-active{% endif %}"
-         href="{{ url_for('auth.login', mode='code', next=next) }}">По коду на почту</a>
-    </div>
+    <form method="post" class="card auth-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
-    {% if mode == 'code' %}
-      <form method="post" class="card auth-card">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="mode" value="code">
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <label for="username">Имя пользователя</label>
+      <input id="username" name="username" type="text" required maxlength="32"
+             autocomplete="username" value="{{ username }}" autofocus>
 
-        <p class="hint" style="margin-top:0;">Отправим 6-значный код на вашу почту (Gmail). Если аккаунта ещё нет — создадим его автоматически.</p>
+      <label for="password">Пароль</label>
+      <div class="pw-wrap">
+        <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+        <button type="button" class="pw-toggle" data-target="password" aria-label="Показать пароль">Показать</button>
+      </div>
 
-        <label for="email">Электронная почта</label>
-        <input id="email" name="email" type="email" required maxlength="254"
-               placeholder="you@gmail.com" autocomplete="email" value="{{ identifier }}">
-
-        <button type="submit" class="btn-full">Получить код входа</button>
-      </form>
-    {% else %}
-      <form method="post" class="card auth-card">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="mode" value="password">
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-
-        <label for="identifier">Почта (Gmail) или имя пользователя</label>
-        <input id="identifier" name="identifier" type="text" required maxlength="254"
-               placeholder="you@gmail.com" autocomplete="username" value="{{ identifier }}">
-
-        <div class="label-row">
-          <label for="password">Пароль</label>
-          <a class="small-link" href="{{ url_for('auth.forgot_password') }}">Забыли пароль?</a>
-        </div>
-        <div class="pw-wrap">
-          <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
-          <button type="button" class="pw-toggle" data-target="password" aria-label="Показать пароль">Показать</button>
-        </div>
-
-        <button type="submit" class="btn-full">Войти</button>
-      </form>
-    {% endif %}
+      <button type="submit" class="btn-full">Войти</button>
+    </form>
 
     <p class="auth-links">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
   </div>
