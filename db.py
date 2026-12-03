@@ -9,8 +9,8 @@ def get_db():
     """Соединение с базой на время запроса (создаётся при первом обращении)."""
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row  # строки доступны и по имени колонки
-        g.db.execute("PRAGMA foreign_keys = ON")  # без этого ON DELETE CASCADE не работает
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
 
@@ -29,21 +29,23 @@ def init_db():
 
 
 def ensure_schema():
-    """Мягкая миграция: добавляет недостающие столбцы и таблицы, данные не трогает.
-
-    Нужна, чтобы старая база, созданная до появления Google-входа, фото в тексте,
-    названных мест и пометок маршрутов, продолжала работать после обновления кода.
-    """
+    """Мягкая миграция: добавляет недостающие столбцы и таблицы, данные не трогает."""
     db = get_db()
     cols = {r["name"] for r in db.execute("PRAGMA table_info(users)")}
     if not cols:
         return  # база ещё не создана (flask init-db)
 
-    # users: вход через Google и уникальность имени без учёта регистра
     if "email" not in cols:
         db.execute("ALTER TABLE users ADD COLUMN email TEXT")
+    if "email_verified" not in cols:
+        db.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0")
     if "google_sub" not in cols:
         db.execute("ALTER TABLE users ADD COLUMN google_sub TEXT")
+    if "bio" not in cols:
+        db.execute("ALTER TABLE users ADD COLUMN bio TEXT")
+    if "avatar" not in cols:
+        db.execute("ALTER TABLE users ADD COLUMN avatar TEXT")
+
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
     try:
         db.execute(
@@ -52,6 +54,20 @@ def ensure_schema():
         )
     except sqlite3.IntegrityError:
         pass
+
+    db.execute("""CREATE TABLE IF NOT EXISTS email_tokens (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        email      TEXT NOT NULL,
+        purpose    TEXT NOT NULL CHECK (purpose IN ('verify', 'login', 'reset', 'change_email')),
+        code_hash  TEXT NOT NULL,
+        attempts   INTEGER NOT NULL DEFAULT 0,
+        expires_at TEXT NOT NULL,
+        used       INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS idx_email_tokens_lookup ON email_tokens(email, purpose, used)")
+
     # route_points: отдельно линия маршрута (path) и названные места (place)
     pcols = {r["name"] for r in db.execute("PRAGMA table_info(route_points)")}
     if "kind" not in pcols:

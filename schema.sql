@@ -1,19 +1,36 @@
 DROP TABLE IF EXISTS route_points;
 DROP TABLE IF EXISTS routes;
 DROP TABLE IF EXISTS gear_items;
+DROP TABLE IF EXISTS email_tokens;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS route_photos;
 
 CREATE TABLE users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,          -- '' для аккаунтов, созданных через Google
-    email         TEXT,
-    google_sub    TEXT UNIQUE,
-    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    username       TEXT NOT NULL UNIQUE,
+    password_hash  TEXT NOT NULL,          -- '' для аккаунтов, созданных только через Google/почту
+    email          TEXT,
+    email_verified INTEGER NOT NULL DEFAULT 0,
+    google_sub     TEXT UNIQUE,
+    bio            TEXT,
+    avatar         TEXT,
+    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE UNIQUE INDEX idx_users_username_nocase ON users(username COLLATE NOCASE);
 CREATE UNIQUE INDEX idx_users_email_nocase ON users(email COLLATE NOCASE) WHERE email IS NOT NULL;
+
+CREATE TABLE email_tokens (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    email      TEXT NOT NULL,
+    purpose    TEXT NOT NULL CHECK (purpose IN ('verify', 'login', 'reset', 'change_email')),
+    code_hash  TEXT NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    expires_at TEXT NOT NULL,
+    used       INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_email_tokens_lookup ON email_tokens(email, purpose, used);
 
 CREATE TABLE routes (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,

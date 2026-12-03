@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set label = author['display_name'] or author['username'] %}
+{% set av_url = user_avatar(author['avatar']) %}
+{% block main_class %}wide{% endblock %}
+{% block title %}{{ label }} (@{{ author['username'] }}){% endblock %}
+{% block content %}
+  <div class="card" style="max-width:none;">
+    <div class="profile-head">
+      {% if av_url %}
+        <img class="avatar-lg" src="{{ av_url }}" alt="Аватар {{ label }}">
+      {% else %}
+        <div class="avatar-lg avatar-fallback" aria-hidden="true">{{ label[:1]|upper }}</div>
+      {% endif %}
+      <div>
+        <h1 style="margin:0;">{{ label }}</h1>
+        <p class="hint" style="margin:.2rem 0 .6rem;">@{{ author['username'] }} · на сайте с {{ author['created_at'][:10] }}</p>
+        {% if author['bio'] %}
+          <p style="margin:0 0 .75rem; max-width:48rem;">{{ author['bio'] }}</p>
+        {% endif %}
+        {% if is_self %}
+          <a class="btn btn-small" href="{{ url_for('auth.profile') }}">Редактировать профиль</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head" style="margin-top:2rem;">
+    <h2>Маршруты автора ({{ routes|length }})</h2>
+  </div>
+
+  <ul class="route-list">
+    {% for r in routes %}{% include "_route_card.html" %}
+    {% else %}<li class="empty card">У автора пока нет публичных маршрутов.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{# Ввод 6-значного кода для входа без пароля #}
+{% block title %}Код входа{% endblock %}
+{% block content %}
+  <div class="auth-box">
+    <h1>Введите код из письма</h1>
+    <p class="section-sub">Одноразовый код отправлен на <strong>{{ email }}</strong>.</p>
+
+    {% if not smtp_ready %}
+      <p class="hint card">SMTP не настроен в <code>.env</code> — код выведен в консоль сервера.</p>
+    {% endif %}
+
+    <form method="post" class="card auth-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="verify">
+
+      <label for="code">6-значный код</label>
+      <input id="code" name="code" type="text" inputmode="numeric" pattern="\d{6}"
+             maxlength="6" required autocomplete="one-time-code" placeholder="000000"
+             class="code-input" autofocus>
+
+      <button type="submit" class="btn-full">Войти</button>
+    </form>
+
+    <form method="post" style="margin-top:1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="resend">
+      <button type="submit" class="btn btn-small">Отправить код повторно</button>
+    </form>
+
+    <p class="auth-links"><a href="{{ url_for('auth.login', mode='code') }}">← Другой адрес почты</a></p>
+  </div>
+{% endblock %}

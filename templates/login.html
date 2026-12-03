@@ -1,22 +1,81 @@
 {% extends "base.html" %}
-{# Форма входа; next — адрес, куда вернуть после входа #}
+{# Форма входа: по почте/имени и паролю, по одноразовому коду на Gmail или через Google #}
 {% block title %}Вход{% endblock %}
 {% block content %}
-  <h1>Вход</h1>
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <label for="username">Имя</label>
-    <input id="username" name="username" type="text" required maxlength="32" autocomplete="username">
+  <div class="auth-box">
+    <h1>Вход в Tropa</h1>
 
-    <label for="password">Пароль</label>
-    <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+    {% if google_enabled %}
+      <a class="btn btn-google" href="{{ url_for('auth.google_login', next=next) }}">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c.9-2.9 3.6-5 6.8-5z"/>
+        </svg>
+        <span>Войти через Google</span>
+      </a>
+      <div class="auth-divider"><span>или</span></div>
+    {% endif %}
 
-    <button type="submit">Войти</button>
-  </form>
+    <div class="auth-tabs" role="tablist" aria-label="Способ входа">
+      <a class="auth-tab {% if mode != 'code' %}is-active{% endif %}"
+         href="{{ url_for('auth.login', mode='password', next=next) }}">По паролю</a>
+      <a class="auth-tab {% if mode == 'code' %}is-active{% endif %}"
+         href="{{ url_for('auth.login', mode='code', next=next) }}">По коду на почту</a>
+    </div>
 
-  {% if google_enabled %}
-    <p><a class="btn" href="{{ url_for('auth.google_login', next=next) }}">Войти через Google</a></p>
-  {% endif %}
-  <p><a href="{{ url_for('auth.register') }}">Нет аккаунта? Регистрация</a></p>
+    {% if mode == 'code' %}
+      <form method="post" class="card auth-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="code">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <p class="hint" style="margin-top:0;">Отправим 6-значный код на вашу почту (Gmail). Если аккаунта ещё нет — создадим его автоматически.</p>
+
+        <label for="email">Электронная почта</label>
+        <input id="email" name="email" type="email" required maxlength="254"
+               placeholder="you@gmail.com" autocomplete="email" value="{{ identifier }}">
+
+        <button type="submit" class="btn-full">Получить код входа</button>
+      </form>
+    {% else %}
+      <form method="post" class="card auth-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="password">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <label for="identifier">Почта (Gmail) или имя пользователя</label>
+        <input id="identifier" name="identifier" type="text" required maxlength="254"
+               placeholder="you@gmail.com" autocomplete="username" value="{{ identifier }}">
+
+        <div class="label-row">
+          <label for="password">Пароль</label>
+          <a class="small-link" href="{{ url_for('auth.forgot_password') }}">Забыли пароль?</a>
+        </div>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+          <button type="button" class="pw-toggle" data-target="password" aria-label="Показать пароль">Показать</button>
+        </div>
+
+        <button type="submit" class="btn-full">Войти</button>
+      </form>
+    {% endif %}
+
+    <p class="auth-links">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll(".pw-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var inp = document.getElementById(btn.dataset.target);
+      if (!inp) return;
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.textContent = show ? "Скрыть" : "Показать";
+    });
+  });
+</script>
 {% endblock %}

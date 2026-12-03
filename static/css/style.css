@@ -617,3 +617,175 @@ details summary { cursor: pointer; font-weight: 700; margin-top: .75rem; }
 html[data-theme="dark"] .tag--closed { color: #ffd7d7; background: #5c1616; border-color: #c24a4a; }
 html[data-theme="dark"] .tag--warn { color: #ffe9a8; background: #3a2e12; border-color: #c9a227; }
 .map-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+
+/* ---------- Авторизация, коды и личный кабинет ---------- */
+.user-pill {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .3rem .85rem .3rem .35rem; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border-subtle);
+  color: var(--text); text-decoration: none; font-weight: 700; font-size: .9rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.user-pill:hover, .user-pill[aria-current="page"] {
+  background: var(--bg-elevated); border-color: var(--line);
+}
+.user-pill-avatar {
+  width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; display: block;
+}
+.user-pill-initial {
+  width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-text); font-size: .82rem; font-weight: 700;
+}
+
+.auth-box {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.auth-box h1 {
+  margin-bottom: .35rem;
+}
+.auth-card {
+  margin-top: 1rem;
+  max-width: none;
+}
+.btn-google {
+  width: 100%;
+  margin-top: 1rem;
+  padding: .68rem 1.25rem;
+  justify-content: center;
+  gap: .65rem;
+}
+.btn-full {
+  width: 100%;
+}
+.auth-divider {
+  display: flex; align-items: center; gap: .75rem;
+  margin: 1.1rem 0; color: var(--text-muted); font-size: .88rem;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--border-subtle);
+}
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .35rem;
+  padding: .25rem; margin-top: 1rem;
+  background: var(--bg-elevated); border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+}
+.auth-tab {
+  text-align: center; padding: .48rem .75rem; border-radius: 999px;
+  text-decoration: none; color: var(--text); font-weight: 600; font-size: .92rem;
+}
+.auth-tab.is-active {
+  background: var(--accent); color: var(--accent-text);
+}
+.auth-links {
+  margin-top: 1.15rem;
+  font-size: .94rem;
+  color: var(--text-muted);
+}
+.label-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;
+}
+.small-link {
+  font-size: .88rem;
+}
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap input {
+  padding-right: 5.5rem;
+  max-width: none;
+  width: 100%;
+}
+.pw-toggle {
+  position: absolute; right: .5rem;
+  padding: .28rem .65rem; border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated); color: var(--text);
+  font-size: .8rem; font-weight: 600;
+}
+.code-input {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: .32em;
+  text-align: center;
+  max-width: 14rem;
+}
+.muted {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Личный кабинет */
+.profile-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+  gap: 1.25rem; max-width: none;
+}
+.profile-identity {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; flex: 1; min-width: 16rem;
+}
+.profile-avatar {
+  width: 5rem; height: 5rem; border-radius: 50%; object-fit: cover; flex: none;
+  border: 2px solid var(--border-subtle);
+}
+.profile-avatar--placeholder {
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-text);
+  font-size: 2rem; font-weight: 700;
+}
+.profile-title-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55rem;
+}
+.profile-title-row h1 {
+  margin: 0;
+}
+.profile-meta {
+  margin: .35rem 0 0; font-size: .94rem; color: var(--text-muted);
+}
+.profile-bio {
+  margin: .5rem 0 0; max-width: 44rem;
+}
+.profile-header-actions {
+  display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .85rem;
+  margin-top: 1.25rem;
+}
+.stat-card {
+  padding: 1rem 1.2rem;
+  max-width: none;
+}
+.stat-num {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.stat-label {
+  display: block;
+  margin-top: .25rem;
+  font-size: .88rem;
+  color: var(--text-muted);
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  align-items: start;
+}
+.profile-grid .card, .profile-side .card {
+  max-width: none;
+}
+@media (max-width: 54rem) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
